@@ -1,10 +1,13 @@
+import Banner from "../components/Home/Banner";
+import HeroSection from "../components/Home/HeroSection";
 
 const Home = () => {
   return (
     <>
-    <h1>Home Page</h1>
+      <Banner />
+      <HeroSection/>
     </>
-  )
-}
+  );
+};
 
-export default Home
+export default Home;
