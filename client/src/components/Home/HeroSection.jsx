@@ -23,57 +23,15 @@ const HeroSection = () => {
             Home
           </a>
 
-          {/* Dropdown Menu */}
           <div className="relative group flex items-center gap-1 cursor-pointer">
-            <span>Products</span>
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 18 18"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m4.5 7.2 3.793 3.793a1 1 0 0 0 1.414 0L13.5 7.2"
-                stroke="#050040"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <div className="absolute bg-white font-normal flex flex-col gap-2 w-max rounded-lg p-4 top-36 left-0 opacity-0 -translate-y-full group-hover:top-44 group-hover:opacity-100 transition-all duration-300">
-              <a
-                href="#"
-                className="hover:translate-x-1 hover:text-slate-500 transition-all"
-              >
-                Templates
-              </a>
-              <a
-                href="#"
-                className="hover:translate-x-1 hover:text-slate-500 transition-all"
-              >
-                UI Components
-              </a>
-              <a
-                href="#"
-                className="hover:translate-x-1 hover:text-slate-500 transition-all"
-              >
-                Mobile Apps
-              </a>
-              <a
-                href="#"
-                className="hover:translate-x-1 hover:text-slate-500 transition-all"
-              >
-                Web Apps
-              </a>
-            </div>
+            <span>Features</span>
           </div>
 
           <a href="#" className="hover:text-gray-600">
-            Stories
+            Testimonials
           </a>
           <a href="#" className="hover:text-gray-600">
-            Pricing
+            Contact Us
           </a>
 
           {/* Close Mobile Menu Button */}
@@ -131,7 +89,7 @@ const HeroSection = () => {
 
       {/* Announcement Pill */}
       <div className="flex items-center gap-2 border border-slate-300 hover:border-slate-400/70 rounded-full w-max mx-auto px-4 py-2 mt-40 md:mt-32">
-        <span>Used by 1000+ users</span>
+        <span>Trusted by 1000+ users</span>
         <button className="flex items-center gap-1 font-medium">
           <span>Read more</span>
           <svg
