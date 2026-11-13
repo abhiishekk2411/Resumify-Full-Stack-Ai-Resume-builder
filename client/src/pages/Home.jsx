@@ -1,9 +1,9 @@
-import Banner from "../components/Home/Banner";
-import CTA from "../components/Home/CTA";
-import Features from "../components/Home/Features";
-import Footer from "../components/Home/Footer";
-import HeroSection from "../components/Home/HeroSection";
-import Testimonials from "../components/Home/Testimonials";
+import Banner from "../components/HomePage/Banner";
+import CTA from "../components/HomePage/CTA";
+import Features from "../components/HomePage/Features";
+import Footer from "../components/HomePage/Footer";
+import HeroSection from "../components/HomePage/HeroSection";
+import Testimonials from "../components/HomePage/Testimonials";
 
 const Home = () => {
   return (

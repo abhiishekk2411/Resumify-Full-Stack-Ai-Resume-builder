@@ -111,7 +111,7 @@ const HeroSection = () => {
       </div>
 
       {/* Hero Content */}
-      <h5 className="text-4xl md:text-7xl font-medium max-w-[850px] text-center mx-auto mt-8">
+      <h5 className="text-4xl md:text-7xl font-medium max-w-212.5 text-center mx-auto mt-8">
         Land Your Dream Jobs with AI Powered Resume
       </h5>
 
@@ -122,7 +122,7 @@ const HeroSection = () => {
       {/* Hero Buttons */}
       <div className="mx-auto w-full flex items-center justify-center gap-3 mt-4">
         <Link
-          to="/app"
+          to="/login"
           className="bg-slate-800 hover:bg-black text-white px-6 py-3 rounded-full font-medium transition"
         >
           Get Started
