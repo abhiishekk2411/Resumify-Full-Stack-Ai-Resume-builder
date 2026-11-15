@@ -43,6 +43,17 @@ const Dashboard = () => {
     navigate('/app/builder/res123');
   };
 
+  const editTitle=async(event)=>{
+    event.preventDefault()    
+  }
+
+  const deleteResume = async (resumeId) => {
+  const confirm = window.confirm('Are you sure you want to delete this resume?')
+  if (confirm) {
+    setAllResumes(prev => prev.filter(resume => resume._id !== resumeId))
+  }
+}
+
   return (
     <div>
       <div className="max-w-7xl px-4 py-8 mx-auto">
@@ -96,9 +107,9 @@ const Dashboard = () => {
                 >
                   Updated On {new Date(resume.updatedAt).toLocaleDateString()}
                 </p>
-                <div className="absolute top-1 right-1 group-hover:flex items:center hidden">
-                  <TrashIcon className="size-7 p-1.5 hover:bg-white/50 rounded text-slate-700 transition-colors" />
-                  <PencilIcon className="size-7 p-1.5 hover:bg-white/50 rounded text-slate-700 transition-colors" />
+                <div onClick={e=>e.stopPropagation()} className="absolute top-1 right-1 group-hover:flex items:center hidden">
+                  <TrashIcon onClick={()=>deleteResume(resume._id)} className="size-7 p-1.5 hover:bg-white/50 rounded text-slate-700 transition-colors" />
+                  <PencilIcon onClick={()=>{setEditResumeId(resume._id);setTitle(resume.title)}} className="size-7 p-1.5 hover:bg-white/50 rounded text-slate-700 transition-colors" />
                 </div>
               </button>
             );
@@ -178,6 +189,39 @@ const Dashboard = () => {
               <XIcon
                 onClick={() => {
                   setShowUploadResume(false);
+                  setTitle("");
+                }}
+                className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer transition-colors"
+              />
+            </div>
+          </form>
+        )}
+
+        {editResumezId && (
+          <form
+            onSubmit={editTitle}
+            onClick={() => setEditResumeId('')}
+            action=""
+            className="fixed inset-0 bg-black/70 backdrop-blur bg-opacity-50 z-10 flex items-center justify-center"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative bg-slate-50 border shadow-md rounded-lg w-full p-6 max-w-sm"
+            >
+              <h2>Edit Resume Title</h2>
+              <input
+                onChange={(e) => setTitle(e.target.value)}
+                value={title}
+                type="text"
+                placeholder="Enter Resume Title"
+                className="w-full px-4 py-2 mb-4 focus:border-green-600 ring-green-600"
+              />
+              <button className="w-full py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors">
+                Update
+              </button>
+              <XIcon
+                onClick={() => {
+                  setEditResumeId('');
                   setTitle("");
                 }}
                 className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer transition-colors"
