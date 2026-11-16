@@ -3,7 +3,7 @@ import { BoxesLinkedIcon, BriefcaseBusiness, Globe, Mail, MapPin, Phone, User } 
 const PersonalInfoForm = ({data,onChange,removeBackground,setRemoveBackground}) => {
 
     const handleChange=(field,value)=>{
-        onchange({...data,[field]:value})            
+        onChange({...data,[field]:value})            
     }
 
      const fields = [
