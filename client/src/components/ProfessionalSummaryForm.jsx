@@ -10,22 +10,26 @@ const ProfessionalSummaryForm = ({ data, onChange, setResumeData }) => {
           </h3>
           <p className="text-sm text-gray-500">Add Summary For a Resume</p>
         </div>
-        <button className="flex items-center gap-2 px-3 py-1 text-sm bg-purple-100 text-purple-700 rounded hover:bg-purple-200 transition-colors disabled:opacity-50">
+        <button
+          type="button"
+          className="flex items-center gap-2 px-3 py-1 text-sm bg-purple-100 text-purple-700 rounded hover:bg-purple-200 transition-colors disabled:opacity-50"
+        >
           <Sparkles className="size-4" />
           AI Enhance
         </button>
       </div>
+
       <div className="mt-6">
         <textarea
           value={data || ""}
           onChange={(e) => onChange(e.target.value)}
           rows={7}
-          className="w-full p-3 px-4  mt-2 border text-sm border-gray-300 rounded-lg focus:ring focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors resize-none"
+          className="w-full py-3 px-4 mt-2 border text-sm border-gray-300 rounded-lg focus:ring focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors resize-none"
           placeholder="Write a compelling professional summary that highlights your key strengths and career objectives..."
         />
-        <p className="text-xs text-gray-500 max-w-4/5 mx-auto text-center">
-          Tip:keep it coincise (3-4 sentences ) and focus on your most relevent
-          skills and achievements
+        <p className="text-xs text-gray-500 max-w-4/5 mx-auto text-center mt-1">
+          Tip: Keep it concise (3-4 sentences) and focus on your most relevant
+          skills and achievements.
         </p>
       </div>
     </div>
