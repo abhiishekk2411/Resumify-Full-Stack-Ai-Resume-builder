@@ -1,4 +1,4 @@
-import User from "../models/User";
+import User from "../models/User.js";
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
 
@@ -24,7 +24,7 @@ export const registerUser=async(req,res)=>{
         }
 
         //creating new user
-        const hashedPassword=bcrypt.hash(password,10)
+        const hashedPassword=await bcrypt.hash(password,10)
         const newUser=await User.create({
             name,email,password:hashedPassword
         })
@@ -52,7 +52,7 @@ export const loginUser=async(req,res)=>{
         }
 
         //check if password is correct
-        if(!user.comparePassword(password)){
+        if(await !user.comparePassword(password)){
             return res.status(400).json({message:"Incorrect password"})
         }
 
@@ -62,6 +62,26 @@ export const loginUser=async(req,res)=>{
         return res.status(200).json({message:"User login successfully",token,user})
         
     } catch (error) {
+        return res.status(400).json({message:error.message})
+        
+    }
+}
+
+
+// controller for getting user by id
+export const getUserById=async(req,res)=>{
+    try {
+        const userId=req.userId
+
+        //check if user exists
+        const user=await User.findById(userId)
+        if(!user){
+            return res.status(400).json({message:'user not found'})
+        }
+        //return user
+        user.password=undefined
+        return res.status(200).json({user})
+    }catch (error) {
         return res.status(400).json({message:error.message})
         
     }
