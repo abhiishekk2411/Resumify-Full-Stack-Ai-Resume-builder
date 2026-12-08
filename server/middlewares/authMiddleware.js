@@ -9,9 +9,11 @@ const protect=async(req,resizeBy,next)=>{
         const decoded=jwt.verify(token,process.env.JWT_SECRET)
         req.userId=decoded.userId
         next()
-                
+
     } catch (error) {
         resizeBy.status(400).json({message:error.message})
         
     }
 }
+
+export default protect
