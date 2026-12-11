@@ -1,6 +1,7 @@
 import User from "../models/User.js";
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
+import Resume from "../models/Resume.js";
 
 const generateToken=(userId)=>{
     const token=jwt.sign({userId},process.env.JWT_SECRET,{expiresIn:'7d'})
@@ -85,4 +86,19 @@ export const getUserById=async(req,res)=>{
         return res.status(400).json({message:error.message})
         
     }
+}
+
+
+//Controller for geetting user resumes
+export const getUserResumes=async (req,res) => {
+    try {
+        const userId=req.userId
+        //getting resumes
+        const resumes=await Resume.findById({userId})
+        return res.status(200).json({resumes})
+        
+    } catch (error) {
+        return res.status(400).json({message:error.message})        
+    }
+    
 }
