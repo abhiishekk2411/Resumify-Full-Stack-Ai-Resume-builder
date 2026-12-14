@@ -1,10 +1,23 @@
-import { Lock, Mail, User2Icon } from "lucide-react";
+import axios from "axios";
+import { Loader2, Lock, Mail, User2Icon } from "lucide-react";
 import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { login } from "../app/features/authSlice";
+import toast from "react-hot-toast";
+
+const API_BASE_URL = (
+  import.meta.env.VITE_BASE_URL || "http://localhost:3000"
+).replace(/\/+$/, "");
 
 const Login = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const query = new URLSearchParams(window.location.search);
   const urlState = query.get("state");
   const [state, setState] = useState(urlState || "login");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -14,6 +27,38 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
+
+    setError("");
+    setLoading(true);
+    try {
+
+
+      const endpoint =
+        state === "login" ? "/api/users/login" : "/api/users/register";
+      const payload =
+        state === "login"
+          ? { email: formData.email, password: formData.password }
+          : formData;
+
+      const { data } = await axios.post(`${API_BASE_URL}${endpoint}`, payload);
+      if (data?.token) {
+        localStorage.setItem("token", data.token);
+      }
+      dispatch(login({ token: data.token, user: data.user }));
+      toast.success(data.message)
+      navigate("/app");
+
+
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleChange = (e) => {
@@ -80,6 +125,15 @@ const Login = () => {
           />
         </div>
 
+        {error && (
+          <p
+            role="alert"
+            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600"
+          >
+            {error}
+          </p>
+        )}
+
         <div className="mt-4 text-left text-green-600">
           <button className="text-sm hover:underline" type="button">
             Forget password?
@@ -88,15 +142,29 @@ const Login = () => {
 
         <button
           type="submit"
-          className="mt-4 w-full h-11 rounded-full text-white font-medium bg-green-500 hover:bg-green-600 shadow-md shadow-green-500/20 transition-all cursor-pointer"
+          disabled={loading}
+          className="mt-4 w-full h-11 rounded-full text-white font-medium bg-green-500 hover:bg-green-600 disabled:bg-green-400 disabled:cursor-not-allowed shadow-md shadow-green-500/20 transition-all cursor-pointer flex items-center justify-center gap-2"
         >
-          {state === "login" ? "Login" : "Sign up"}
+          {loading ? (
+            <>
+              <Loader2 size={18} className="animate-spin" />
+              <span>
+                {state === "login" ? "Logging in..." : "Signing up..."}
+              </span>
+            </>
+          ) : state === "login" ? (
+            "Login"
+          ) : (
+            "Sign up"
+          )}
         </button>
 
         <p
-          onClick={() =>
-            setState((prev) => (prev === "login" ? "register" : "login"))
-          }
+          onClick={() => {
+            if (loading) return;
+            setError("");
+            setState((prev) => (prev === "login" ? "register" : "login"));
+          }}
           className="text-gray-500 text-sm mt-4 cursor-pointer"
         >
           {state === "login"

@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 
 const HeroSection = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const {user}=useSelector(state=>state.auth)
 
   return (
     <section className="bg-[url('https://raw.githubusercontent.com/prebuiltui/prebuiltui/main/assets/hero/gridBackground.png')] w-full bg-no-repeat bg-cover bg-center text-sm pb-44 font-['Poppins',sans-serif]">
@@ -59,9 +61,12 @@ const HeroSection = () => {
         {/* Desktop CTA Button */}
         <Link
           to="/login"
-          className="hidden md:block bg-gray-800 hover:bg-black text-white px-6 py-3 rounded-full font-medium transition text-center"
+          className="hidden md:block bg-gray-800 hover:bg-black text-white px-6 py-3 rounded-full font-medium transition text-center" hidden={user}
         >
           Login
+        </Link>
+        <Link to={'/app'} className="hidden md:block px-8 py-2 bg-green-500 hover:bg-gray-700 active:scale-95 transition-all rounded-full text-white " hidden={!user}>
+        Dashboard
         </Link>
 
         {/* Open Mobile Menu Button */}
