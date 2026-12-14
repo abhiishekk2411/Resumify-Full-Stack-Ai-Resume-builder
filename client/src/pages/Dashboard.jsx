@@ -14,6 +14,10 @@ import { useSelector } from "react-redux";
 import api from "../configs/api";
 import toast from "react-hot-toast";
 import pdftotext from "react-pdftotext"
+import { pdfjs } from "react-pdf";
+import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+
+pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker;
 
 const Dashboard = () => {
 
@@ -58,19 +62,37 @@ const Dashboard = () => {
   };
 
   const uploadResume = async (event) => {
-    event.preventDefault()
-    setIsLoading(true)
-    try {
-      const resumeText=await pdftotext(resume)
-      const {data}=await api.post('/api/ai/upload-resume',{title,resumeText},{headers:{Authorization:token}})
-      setTitle('')
-      setResume(null)
-      setShowUploadResume(false)
-      navigate(`/app/builder/${data.resumeId}`)
-    } catch (error) {
-      toast.error(error?.response?.data?.message || error.message)
+    event.preventDefault();
+    if (!resume) {
+      toast.error("Please select a PDF file to upload");
+      return;
     }
-    setIsLoading(false)
+    setIsLoading(true);
+    try {
+      console.log("[uploadResume] Extracting text from PDF:", resume.name, resume.size);
+      const resumeText = await pdftotext(resume);
+      console.log("[uploadResume] Extracted text length:", resumeText?.length ?? 0);
+      if (!resumeText?.trim()) {
+        toast.error("Could not extract text from this PDF");
+        return;
+      }
+      console.log("[uploadResume] Sending POST /api/ai/upload-resume");
+      const { data } = await api.post(
+        '/api/ai/upload-resume',
+        { title, resumeText },
+        { headers: { Authorization: token } }
+      );
+      console.log("[uploadResume] Response received:", data);
+      setTitle('');
+      setResume(null);
+      setShowUploadResume(false);
+      navigate(`/app/builder/${data.resumeId}`);
+    } catch (error) {
+      console.error("[uploadResume] Error:", error.response?.data || error);
+      toast.error(error?.response?.data?.message || error.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const editTitle = async (event) => {

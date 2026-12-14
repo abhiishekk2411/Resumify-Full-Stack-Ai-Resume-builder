@@ -26,7 +26,8 @@ export const enhanceProfessionalSummary = async (req, res) => {
       res.status(200).json({ enhancedContent });
     }
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    console.error("enhanceProfessionalSummary error:", error);
+    return res.status(error?.status || 500).json({ message: error.message });
   }
 };
 
@@ -55,7 +56,8 @@ export const enhanceJobDescription = async (req, res) => {
       res.status(200).json({ enhancedContent });
     }
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    console.error("enhanceJobDescription error:", error);
+    return res.status(error?.status || 500).json({ message: error.message });
   }
 };
 
@@ -90,6 +92,7 @@ export const uploadResume = async (req, res) => {
     const newResume = await Resume.create({ userId, title, ...parsedData });
     res.json({ resumeId: newResume._id });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    console.error("uploadResume error:", error);
+    return res.status(error?.status || 500).json({ message: error.message });
   }
 };

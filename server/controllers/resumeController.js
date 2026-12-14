@@ -1,6 +1,6 @@
 import { json } from "express"
 import Resume from "../models/Resume.js"
-import imagekit from "../configs.js/multer.js"
+import imagekit from "../configs.js/imageKit.js";
 import fs from "fs"
 
 //constroller for creating a resume
@@ -69,35 +69,51 @@ export const getPublicResumeById=async (req,res) => {
 }
 
 //controller for updating a resume
-export const updateResume=async (req,res) => {
+export const updateResume = async (req, res) => {
     try {
-        const userId=req.userId
-        const {resumeId,resumeData,resumeBackground}=req.body
-        const image=req.file
+        const userId = req.userId;
+        const { resumeId, resumeData, removeBackground } = req.body;
+        const image = req.file;
 
-        let resumeDataCopy=JSON.parse(JSON.stringify(resumeData))
-        if(image){
-            
-    const imageBufferData=fs.createReadStream(image.path)
-                const response=await imagekit.files.upload({
-                    file:imageBufferData,
-                    fileName:'resume.png',
-                    folder:'user-resumes',
-                    transformation:{
-                        pre:'w-300,h-300,fo-face,z-0.75'+
-                        (removeBackground ? 'e-bgremove' :'')
-                    }
-
-                })
-                resumeDataCopy.personal_info.image=response.url
+        let resumeDataCopy;
+        if (typeof resumeData === 'string') {
+            resumeDataCopy = JSON.parse(resumeData);
+        } else {
+            resumeDataCopy = structuredClone(resumeData);
         }
-        const resume=await Resume.findByIdAndUpdate({userId,_id:resumeId},resumeDataCopy,{new:true})
 
-        return res.status(201).json({message:"Resume updated successfully",resume})
+        if (image) {
+            const imageBufferData = fs.createReadStream(image.path);
+            const response = await imagekit.files.upload({
+                file: imageBufferData,
+                fileName: 'resume.png',
+                folder: 'user-resumes',
+                transformation: {
+                    pre:
+                        'w-300,h-300,fo-face,z-0.75' +
+                        (removeBackground ? ',e-bgremove' : ''),
+                },
+            });
+            fs.unlink(image.path, () => {});
+            if (!resumeDataCopy.personal_info) {
+                resumeDataCopy.personal_info = {};
+            }
+            resumeDataCopy.personal_info.image = response.url;
+        }
 
-        
+        const resume = await Resume.findOneAndUpdate(
+            { userId, _id: resumeId },
+            resumeDataCopy,
+            { new: true }
+        );
+
+        if (!resume) {
+            return res.status(404).json({ message: "Resume not found" });
+        }
+
+        return res.status(200).json({ message: "Resume updated successfully", resume });
     } catch (error) {
-        return res.status(400).json({message:error.message}) 
-        
-    }    
-}
+        console.error("updateResume error:", error);
+        return res.status(400).json({ message: error.message });
+    }
+};
