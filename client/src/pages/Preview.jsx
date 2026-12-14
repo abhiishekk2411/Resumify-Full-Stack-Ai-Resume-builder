@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom"
-import dummyResumeData from "../assets/assets";
 import ResumePreview from "../components/ResumePreview";
 import Loader from "../components/Loader";
 import { ArrowLeft } from "lucide-react";
+import api from "../configs/api";
 
 const Preview = () => {
 
@@ -13,19 +13,27 @@ const Preview = () => {
 
   const [resumeData,setResumeData]=useState(null);
 
-  const loadResume=async()=>{
-    setResumeData(dummyResumeData.find(resume=>resume._id===resumeId || null));
-    setIsLoading(false)
-  }
+  useEffect(() => {
+    const loadResume = async () => {
+      try {
+        const { data } = await api.get('/api/resumes/public/' + resumeId);
+        setResumeData(data.resume);
+      } catch (error) {
+        console.error(error?.response?.data?.message || error.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  useEffect(()=>{
-    loadResume();
-  })
+    if (resumeId) {
+      loadResume();
+    }
+  }, [resumeId]);
 
   return resumeData ? (
     <div className="bg-slate-100">
       <div className="max-w-3xl mx-auto py-10">
-        <ResumePreview data={resumeData} template={resumeData.template} accentColor={resumeData.accentColor} className="py-4 bg-white"/>
+        <ResumePreview data={resumeData} template={resumeData.template} accentColor={resumeData.accent_color} className="py-4 bg-white"/>
       </div>
     </div>
   ):(
