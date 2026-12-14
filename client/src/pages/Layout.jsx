@@ -15,7 +15,7 @@ const Layout = () => {
     <div>
       {
         user ? (
-          <div className="bg-gray-50 min-h-screen">
+          <div className="bg-[#FCFBF7] min-h-screen">
 
         <Navbar />
         <Outlet />
