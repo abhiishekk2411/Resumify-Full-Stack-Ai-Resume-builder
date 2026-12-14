@@ -121,19 +121,22 @@ const ResumeBuilder = () => {
       const formData = new FormData();
       formData.append("resumeId", resumeId);
       formData.append("resumeData", JSON.stringify(updatedResumeData));
-      if (removeBackground) formData.append("removeBackground", "yes");
+      formData.append("removeBackground", removeBackground ? "yes" : "no");
       if (isImageFile) formData.append("image", imageFile);
-      const {data}=await api.put('/api/resumes/update',formData,{headers:{Authorization:token}})
-      setResumeData(data.resume)
-      toast.success(data.message)
+      const { data } = await api.put('/api/resumes/update', formData, {
+        headers: { Authorization: token },
+      });
+      setResumeData(data.resume);
+      toast.success(data.message);
     } catch (error) {
-      console.log("Error saving resume",error)
+      console.error("Error saving resume:", error?.response?.data || error);
+      toast.error(error?.response?.data?.message || error.message);
     }
   }
 
   return (
     <div>
-      <div className="max-w-7xl mx-auto px-4 py-6">
+      <div className="max-w-7xl mx-auto px-4 py-2.5">
         <Link
           to={"/app"}
           className="inline-flex gap-2 items-center text-slate-500 hover:text-slate-700 transition-all"
@@ -142,11 +145,11 @@ const ResumeBuilder = () => {
           Back to Dashboard
         </Link>
       </div>
-      <div className="max-w-7xl mx-auto px-4 pb-8">
+      <div className="max-w-7xl mx-auto px-4 pb-4">
         <div className="grid lg:grid-cols-12 gap-8">
           {/* {left side panel} */}
           <div className="relative lg:col-span-5 ronded-lg overflow-hidden">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 pt-1">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 pt-1">
               {/* {progress bar using activesectionindex} */}
               <hr className="absolute top-0 left-0 right-0 border-2 border-gray-200 " />
               <hr
@@ -156,7 +159,7 @@ const ResumeBuilder = () => {
                 className="absolute top-0 left-0 h-1 bg-linear-to-r from-green-500 to-green-600 border-none transition-all duration-2000"
               />
               {/* {section navigation} */}
-              <div className="flex justify-between items-center mb-6 border-b border-gray-300 py-1">
+              <div className="flex justify-between items-center mb-3 border-b border-gray-300 py-1">
                 <div className="flex items-center gap-2 ">
                   <TemplateSelector
                     selectedTemplate={resumeData.template}
@@ -262,7 +265,7 @@ const ResumeBuilder = () => {
                   />
                 )}
               </div>
-              <button onClick={()=>{toast.promise(saveResume,{loading:'...Saving'})}} className="bg-linear-to-br from-green-100 to-green-200 ring-green-300 text-green-600  ring hover:ring-green-400 transition-all rounded-md px-6 py-2 mt-6 text-sm">
+              <button onClick={() => toast.promise(saveResume(), { loading: 'Saving...' })} className="bg-linear-to-br from-green-100 to-green-200 ring-green-300 text-green-600  ring hover:ring-green-400 transition-all rounded-md px-6 py-2 mt-6 text-sm">
                 Save Changes
               </button>
             </div>

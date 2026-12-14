@@ -68,12 +68,42 @@ export const getPublicResumeById=async (req,res) => {
     
 }
 
+const applyImageKitBgRemoval = (imageUrl, removeBg) => {
+    if (typeof imageUrl !== 'string' || !imageUrl.includes('ik.imagekit.io')) {
+        return imageUrl;
+    }
+    try {
+        const url = new URL(imageUrl);
+        const currentTr = url.searchParams.get('tr') || '';
+        const parts = currentTr
+            .split(',')
+            .map((p) => p.trim())
+            .filter((p) => p && p !== 'e-bgremove');
+        if (removeBg) {
+            parts.push('e-bgremove');
+        }
+        if (parts.length > 0) {
+            url.searchParams.set('tr', parts.join(','));
+        } else {
+            url.searchParams.delete('tr');
+        }
+        return url.toString();
+    } catch (err) {
+        console.error('Failed to update ImageKit URL transformation:', err.message);
+        return imageUrl;
+    }
+};
+
 //controller for updating a resume
 export const updateResume = async (req, res) => {
     try {
         const userId = req.userId;
         const { resumeId, resumeData, removeBackground } = req.body;
         const image = req.file;
+        const shouldRemoveBg =
+            removeBackground === 'yes' ||
+            removeBackground === 'true' ||
+            removeBackground === true;
 
         let resumeDataCopy;
         if (typeof resumeData === 'string') {
@@ -83,22 +113,40 @@ export const updateResume = async (req, res) => {
         }
 
         if (image) {
-            const imageBufferData = fs.createReadStream(image.path);
-            const response = await imagekit.files.upload({
-                file: imageBufferData,
-                fileName: 'resume.png',
-                folder: 'user-resumes',
-                transformation: {
-                    pre:
-                        'w-300,h-300,fo-face,z-0.75' +
-                        (removeBackground ? ',e-bgremove' : ''),
-                },
-            });
-            fs.unlink(image.path, () => {});
+            let response;
+            try {
+                const imageBufferData = fs.createReadStream(image.path);
+                response = await imagekit.files.upload({
+                    file: imageBufferData,
+                    fileName: 'resume.png',
+                    folder: 'user-resumes',
+                    transformation: {
+                        pre:
+                            'w-300,h-300,fo-face,z-0.75' +
+                            (shouldRemoveBg ? ',e-bgremove' : ''),
+                    },
+                });
+            } catch (ikError) {
+                console.error(
+                    'ImageKit upload/transformation error:',
+                    ikError?.response?.data || ikError
+                );
+                throw ikError;
+            } finally {
+                fs.unlink(image.path, () => {});
+            }
+
             if (!resumeDataCopy.personal_info) {
                 resumeDataCopy.personal_info = {};
             }
             resumeDataCopy.personal_info.image = response.url;
+            console.log("Final profile image URL:", resumeDataCopy.personal_info.image);
+        } else if (resumeDataCopy.personal_info?.image) {
+            resumeDataCopy.personal_info.image = applyImageKitBgRemoval(
+                resumeDataCopy.personal_info.image,
+                shouldRemoveBg
+            );
+            console.log("Final profile image URL:", resumeDataCopy.personal_info.image);
         }
 
         const resume = await Resume.findOneAndUpdate(

@@ -1,9 +1,39 @@
+import { useEffect, useRef } from "react";
 import ClassicTemplate from "./templates/ClassicTemplate";
 import ModernTemplate from "./templates/ModernTemplate";
 import MinimalTemplate from "./templates/MinimalTemplate";
 import MinimalImageTemplate from "./templates/MinimalImageTemplate";
 
+const A4_HEIGHT_PX = 1122;
+
 const ResumePreview = ({ data, template, accentColor, classes = "" }) => {
+  const previewRef = useRef(null);
+
+  useEffect(() => {
+    const applyPrintScale = () => {
+      const el = previewRef.current;
+      if (!el) return;
+      el.style.setProperty("--print-scale", "1");
+      const contentHeight = el.scrollHeight;
+      const scale =
+        contentHeight > A4_HEIGHT_PX ? A4_HEIGHT_PX / contentHeight : 1;
+      el.style.setProperty("--print-scale", scale.toFixed(4));
+    };
+
+    const resetPrintScale = () => {
+      const el = previewRef.current;
+      if (!el) return;
+      el.style.setProperty("--print-scale", "1");
+    };
+
+    window.addEventListener("beforeprint", applyPrintScale);
+    window.addEventListener("afterprint", resetPrintScale);
+    return () => {
+      window.removeEventListener("beforeprint", applyPrintScale);
+      window.removeEventListener("afterprint", resetPrintScale);
+    };
+  }, []);
+
   const rawColor = accentColor || data?.accent_color || "#3B82F6";
   const resolvedAccentColor =
     rawColor.startsWith("#") || rawColor.startsWith("rgb")
@@ -25,6 +55,7 @@ const ResumePreview = ({ data, template, accentColor, classes = "" }) => {
   return (
     <div className="w-full bg-gray-100">
       <div
+        ref={previewRef}
         id="resume-preview"
         className={
           "border border-gray-200 print:shadow-none print:border-none " +
@@ -33,35 +64,6 @@ const ResumePreview = ({ data, template, accentColor, classes = "" }) => {
       >
         {renderTemplate()}
       </div>
-      <style>
-        {`@page {
-size: letter;
-margin: 0;}
-
-@media print {
-html, body {
-width: 8.5in;
-height: 11in;
-overflow: hidden;}
-
-body *{
-visibility: hidden;}
-
-#resume-preview, #resume-preview *{
-visibility: visible;}
-
-#resume-preview {
-position: absolute;
-left: 0;
-top: 0;
-width: 100%;
-height: auto;
-margin: 0;
-padding: 0;
-box-shadow: none !important;
-border: none !important;}}
-`}
-      </style>
     </div>
   );
 };

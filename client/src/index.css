@@ -16,3 +16,48 @@
     @apply outline-none focus:ring border border-gray-300 focus:ring-blue-500 focus:border-blue-500 rounded-lg resize-none;
   }
 }
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 210mm;
+    height: 297mm;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #resume-preview,
+  #resume-preview * {
+    visibility: visible;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #resume-preview {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 210mm;
+    max-height: calc(297mm / var(--print-scale, 1));
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: none !important;
+    border: none !important;
+    background: #fff;
+    transform: scale(var(--print-scale, 1));
+    transform-origin: top left;
+  }
+}
