@@ -53,7 +53,7 @@ export const loginUser=async(req,res)=>{
         }
 
         //check if password is correct
-        if(await !user.comparePassword(password)){
+        if (!(await user.comparePassword(password))) {
             return res.status(400).json({message:"Incorrect password"})
         }
 
@@ -94,7 +94,7 @@ export const getUserResumes=async (req,res) => {
     try {
         const userId=req.userId
         //getting resumes
-        const resumes=await Resume.findById({userId})
+        const resumes = await Resume.find({ userId });
         return res.status(200).json({resumes})
         
     } catch (error) {

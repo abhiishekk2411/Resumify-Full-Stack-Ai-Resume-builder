@@ -1,19 +1,20 @@
 import jwt from "jsonwebtoken"
 
-const protect=async(req,resizeBy,next)=>{
-    const token=req.header.authorization
-    if(!token){
-        return res.status(401).json({message:'unauthorized'})
+const protect = async (req, res, next) => {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.startsWith("Bearer ")
+        ? authHeader.slice(7).trim()
+        : authHeader?.trim();
+    if (!token) {
+        return res.status(401).json({ message: 'unauthorized' });
     }
     try {
-        const decoded=jwt.verify(token,process.env.JWT_SECRET)
-        req.userId=decoded.userId
-        next()
-
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        req.userId = decoded.userId;
+        next();
     } catch (error) {
-        resizeBy.status(400).json({message:error.message})
-        
+        return res.status(401).json({ message: error.message });
     }
-}
+};
 
 export default protect
