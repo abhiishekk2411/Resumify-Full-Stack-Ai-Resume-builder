@@ -6,7 +6,7 @@ import upload from "../configs.js/multer.js"
 const resumeRouter=express.Router()
 
 resumeRouter.post('/create',protect,createResume)
-resumeRouter.post('/delete/:resumeId',protect,deleteResume)
+resumeRouter.delete('/delete/:resumeId', protect, deleteResume)
 resumeRouter.put('/update', protect, upload.single('image'), updateResume)
 resumeRouter.get('/get/:resumeId',protect,getUserResumeById)
 resumeRouter.get('/get/:resumeId',getPublicResumeById)

@@ -67,7 +67,6 @@ const ResumeBuilder = () => {
   }, [resumeId, token]);
 
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
-  const [removeBackground, setRemoveBackground] = useState(false);
 
   const sections = [
     { id: "personal", name: "Personal info", icon: User },
@@ -121,7 +120,6 @@ const ResumeBuilder = () => {
       const formData = new FormData();
       formData.append("resumeId", resumeId);
       formData.append("resumeData", JSON.stringify(updatedResumeData));
-      formData.append("removeBackground", removeBackground ? "yes" : "no");
       if (isImageFile) formData.append("image", imageFile);
       const { data } = await api.put('/api/resumes/update', formData, {
         headers: { Authorization: token },
@@ -217,8 +215,6 @@ const ResumeBuilder = () => {
                         personal_info: data,
                       }))
                     }
-                    removeBackground={removeBackground}
-                    setRemoveBackground={setRemoveBackground}
                   />
                 )}
                 {activeSection.id === "summary" && (

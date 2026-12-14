@@ -22,9 +22,12 @@ export const createResume=async (req,res) => {
 export const deleteResume=async (req,res) => {
     try {
         const userId=req.userId
-        const resumeId=req.params
-        await Resume.findOneAndDelete({userId,_id:resumeId})
-        return res.status(201).json({message:"Resume deleted successfully"})
+        const { resumeId } = req.params
+        const deleted = await Resume.findOneAndDelete({ userId, _id: resumeId })
+        if (!deleted) {
+            return res.status(404).json({ message: "Resume not found" })
+        }
+        return res.status(200).json({ message: "Resume deleted successfully" })
 
     } catch (error) {
         return res.status(400).json({message:error.message})
@@ -68,42 +71,12 @@ export const getPublicResumeById=async (req,res) => {
     
 }
 
-const applyImageKitBgRemoval = (imageUrl, removeBg) => {
-    if (typeof imageUrl !== 'string' || !imageUrl.includes('ik.imagekit.io')) {
-        return imageUrl;
-    }
-    try {
-        const url = new URL(imageUrl);
-        const currentTr = url.searchParams.get('tr') || '';
-        const parts = currentTr
-            .split(',')
-            .map((p) => p.trim())
-            .filter((p) => p && p !== 'e-bgremove');
-        if (removeBg) {
-            parts.push('e-bgremove');
-        }
-        if (parts.length > 0) {
-            url.searchParams.set('tr', parts.join(','));
-        } else {
-            url.searchParams.delete('tr');
-        }
-        return url.toString();
-    } catch (err) {
-        console.error('Failed to update ImageKit URL transformation:', err.message);
-        return imageUrl;
-    }
-};
-
 //controller for updating a resume
 export const updateResume = async (req, res) => {
     try {
         const userId = req.userId;
-        const { resumeId, resumeData, removeBackground } = req.body;
+        const { resumeId, resumeData } = req.body;
         const image = req.file;
-        const shouldRemoveBg =
-            removeBackground === 'yes' ||
-            removeBackground === 'true' ||
-            removeBackground === true;
 
         let resumeDataCopy;
         if (typeof resumeData === 'string') {
@@ -121,9 +94,7 @@ export const updateResume = async (req, res) => {
                     fileName: 'resume.png',
                     folder: 'user-resumes',
                     transformation: {
-                        pre:
-                            'w-300,h-300,fo-face,z-0.75' +
-                            (shouldRemoveBg ? ',e-bgremove' : ''),
+                        pre: 'w-300,h-300,fo-face,z-0.75',
                     },
                 });
             } catch (ikError) {
@@ -140,13 +111,6 @@ export const updateResume = async (req, res) => {
                 resumeDataCopy.personal_info = {};
             }
             resumeDataCopy.personal_info.image = response.url;
-            console.log("Final profile image URL:", resumeDataCopy.personal_info.image);
-        } else if (resumeDataCopy.personal_info?.image) {
-            resumeDataCopy.personal_info.image = applyImageKitBgRemoval(
-                resumeDataCopy.personal_info.image,
-                shouldRemoveBg
-            );
-            console.log("Final profile image URL:", resumeDataCopy.personal_info.image);
         }
 
         const resume = await Resume.findOneAndUpdate(
