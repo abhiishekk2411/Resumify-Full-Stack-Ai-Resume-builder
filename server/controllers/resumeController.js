@@ -1,6 +1,6 @@
 import { json } from "express"
-import Resume from "../models/Resume"
-import imagekit from "../configs.js/multer"
+import Resume from "../models/Resume.js"
+import imagekit from "../configs.js/multer.js"
 import fs from "fs"
 
 //constroller for creating a resume
