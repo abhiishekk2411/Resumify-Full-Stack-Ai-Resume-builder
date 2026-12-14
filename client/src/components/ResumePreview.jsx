@@ -4,16 +4,22 @@ import MinimalTemplate from "./templates/MinimalTemplate";
 import MinimalImageTemplate from "./templates/MinimalImageTemplate";
 
 const ResumePreview = ({ data, template, accentColor, classes = "" }) => {
+  const rawColor = accentColor || data?.accent_color || "#3B82F6";
+  const resolvedAccentColor =
+    rawColor.startsWith("#") || rawColor.startsWith("rgb")
+      ? rawColor
+      : `#${rawColor}`;
+
   const renderTemplate = () => {
     switch (template) {
       case "modern":
-        return <ModernTemplate data={data} accentColor={accentColor} />;
+        return <ModernTemplate data={data} accentColor={resolvedAccentColor} />;
       case "minimal":
-        return <MinimalTemplate data={data} accentColor={accentColor} />;
+        return <MinimalTemplate data={data} accentColor={resolvedAccentColor} />;
       case "minimal-image":
-        return <MinimalImageTemplate data={data} accentColor={accentColor} />;
+        return <MinimalImageTemplate data={data} accentColor={resolvedAccentColor} />;
       default:
-        return <ClassicTemplate data={data} accentColor={accentColor} />;
+        return <ClassicTemplate data={data} accentColor={resolvedAccentColor} />;
     }
   };
   return (

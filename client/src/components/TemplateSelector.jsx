@@ -14,7 +14,7 @@ const TemplateSelector = ({selectedTemplate,onChange}) => {
         preview: "Sleek design with strategic use of color and modern font choices"
         },
         {id: "minimal-image",
-        name: "Minimal¡Image",
+        name: "Minimal Image",
         preview: "Minimal design with a single image and clean typography"
         },
         {id: "minimal",

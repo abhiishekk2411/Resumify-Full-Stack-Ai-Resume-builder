@@ -7,7 +7,7 @@ import fs from "fs"
 export const createResume=async (req,res) => {
     try {
         const userId=req.userId
-        const title=req.body
+        const {title}=req.body
         const newResume=await Resume.create({userId,title})
         return res.status(201).json({message:"Resume created successfully",resume:newResume})
 
